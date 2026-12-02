@@ -34,6 +34,9 @@ python benchmark.py           # benchmark -> results/results.csv + plots
 * **Exact DP / Carrillo-Lipman**: the optimal path as one lattice move per column, the
   bounds U and L, the Carrillo-Lipman region drawn on each pairwise DP matrix, and (for
   three sequences) every method's path through the 3-D lattice.
+* **Result alignments** are wrapped into blocks like a hand-written alignment; gaps are
+  coloured by the step that created them (center-star: which sequence's pairwise alignment;
+  progressive: which merge; exact methods: the lattice move), with a legend and hover tooltips.
 * Alignments carry a ruler, a conservation track and a consensus row; colouring can be
   switched to dim variable columns or show consensus matches as dots.
 

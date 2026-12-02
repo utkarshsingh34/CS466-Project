@@ -14,6 +14,7 @@ import viz
 from msa import ALGORITHMS, EXACT, GAP
 from msa.data import DNA, PROTEIN
 from msa.pairwise import forward_backward, pair_dp, profile_dp
+from msa.provenance import gap_origins
 
 st.set_page_config(page_title="MSA Visualizer", layout="wide")
 
@@ -87,6 +88,8 @@ with st.sidebar:
     st.header("Display")
     mode = st.selectbox("Alignment colouring", ["Residue colours", "Dim variable columns",
                                                 "Dots for consensus matches"])
+    block_width = st.slider("Columns per block", 20, 120, 60, step=10,
+                            help="Result alignments are wrapped into blocks of this width.")
 
 if len(seqs) < 2:
     st.info("Provide at least two sequences.")
@@ -97,6 +100,13 @@ PAIRS = list(itertools.combinations(range(K), 2))
 
 def aln(rows, row_names=None, highlight=(), caption="", tracks=True):
     html(viz.alignment_html(row_names or names, rows, protein, highlight, tracks, mode, caption))
+
+
+def aln_result(r, caption=""):
+    """A finished alignment, wrapped into blocks, with gaps coloured by where they came from."""
+    html(viz.alignment_blocks_html(names, r.rows, protein, gap_origins(r, names), block_width,
+                                   mode, caption))
+    st.caption("Hover over a gap to see which step created it.")
 
 
 st.write(f"**{K} sequences**, lengths {min(map(len, seqs))}–{max(map(len, seqs))} · "
@@ -233,7 +243,7 @@ if "Center-star" in results:
                 caption=(f"{len(added)} new gap column(s) opened at this step (underlined)."
                          if added else "No new gap columns needed at this step."))
         st.markdown("#### Result")
-        aln(r.rows, caption=f"SP score {r.sp_score:g}")
+        aln_result(r, caption=f"SP score {r.sp_score:g}")
         st.caption("Only alignments *to the center* are optimal. Pairs of non-center sequences "
                    "are aligned indirectly through the center, which is where score is lost.")
         with st.expander("How this alignment sits in each pairwise DP matrix"):
@@ -294,7 +304,7 @@ if PROG in results:
                 caption=f"Merged block: cross-block SP score {m['cross_score']:g}. Underlined "
                         "columns are gaps inserted into a whole block at this step.")
         st.markdown("#### Result")
-        aln(r.rows, caption=f"SP score {r.sp_score:g}")
+        aln_result(r, caption=f"SP score {r.sp_score:g}")
         st.caption("Each block is frozen once built: later merges can only add whole gap columns "
                    "to it, so an early mistake is never repaired.")
         with st.expander("How this alignment sits in each pairwise DP matrix"):
@@ -345,7 +355,7 @@ if "Exact DP" in results:
             st.markdown("**The optimal path, one column per move**")
             st.dataframe(moves_table(r), height=330, width="stretch")
         st.markdown("#### Result")
-        aln(r.rows, caption=f"SP score {r.sp_score:g} (optimal)")
+        aln_result(r, caption=f"SP score {r.sp_score:g} (optimal)")
         with st.expander("How the optimal alignment sits in each pairwise DP matrix", expanded=True):
             plane_view("exact_plane", ["Exact DP"])
 
@@ -385,7 +395,7 @@ if CL in results:
             st.markdown("**The optimal path, one column per move**")
             st.dataframe(moves_table(r), height=330, width="stretch")
         st.markdown("#### Result")
-        aln(r.rows, caption=f"SP score {r.sp_score:g} (optimal). Ties between co-optimal "
+        aln_result(r, caption=f"SP score {r.sp_score:g} (optimal). Ties between co-optimal "
                             "alignments may be broken differently from Exact DP.")
 
 if reference is not None:
