@@ -94,6 +94,71 @@ def alignment_html(names, rows, protein, highlight_cols=(), tracks=True, mode="R
             f'margin:4px 0 2px 0">{body}</div>{note}')
 
 
+GAP_PALETTE = ["#c7b8ea", "#f7c6a3", "#a8d8ea", "#f6a6c1", "#b5e3b0", "#e8d48b",
+               "#9fb7e8", "#d6b2a2"]
+
+
+def alignment_blocks_html(names, rows, protein, origins=None, width=60,
+                          mode="Residue colours", caption="") -> str:
+    """Alignment wrapped into blocks of `width` columns, like one written out by hand.
+
+    Each line: name, first residue position, the block's columns, last residue position.
+    origins: grid shaped like rows, None for residues and (key, tooltip) for gaps;
+    gaps are coloured by key, the tooltip shows on hover, and a legend follows.
+    """
+    total = len(rows[0])
+    pad = max(max(map(len, names)), len("consensus")) + 1
+    stats = column_stats(rows)
+    colour_of = {}
+    if origins:
+        for orow in origins:
+            for org in orow:
+                if org and org[0] not in colour_of:
+                    colour_of[org[0]] = GAP_PALETTE[len(colour_of) % len(GAP_PALETTE)]
+
+    def cell(r, c):
+        ch = rows[r][c]
+        if ch == GAP:
+            org = origins[r][c] if origins else None
+            bg = colour_of[org[0]] if org else NEW_GAP
+            tip = f' title="{html.escape(org[1])}"' if org else ""
+            return f'<span style="background:{bg};color:#555;cursor:help"{tip}>-</span>'
+        bg, colour, shown = residue_colour(ch, protein), "#111", ch
+        if mode == "Dim variable columns" and stats[c][1] < 1:
+            bg, colour = "transparent", "#999"
+        if mode == "Dots for consensus matches" and ch.upper() == stats[c][0]:
+            shown, bg = "·", "transparent"
+        return f'<span style="background:{bg};color:{colour}">{html.escape(shown)}</span>'
+
+    done = [0] * len(rows)          # residues of each row shown so far
+    lines = []
+    for lo in range(0, total, width):
+        hi = min(lo + width, total)
+        for r, name in enumerate(names):
+            n = sum(ch != GAP for ch in rows[r][lo:hi])
+            start = done[r] + 1 if n else done[r]
+            done[r] += n
+            end = str(done[r]) if n else ""
+            lines.append(html.escape(name.ljust(pad)) + f"{start:>5} "
+                         + "".join(cell(r, c) for c in range(lo, hi)) + f"  {end}")
+        cons = "".join(BARS[round(v * 8)] for _, v in stats[lo:hi])
+        lines.append(f'<span style="opacity:.6">{"conserv.".ljust(pad)}{"":>5} </span>'
+                     f'<span style="color:#2a9d8f">{cons}</span>')
+        lines.append(f'<span style="opacity:.6">{"consensus".ljust(pad)}{"":>5} '
+                     f'{"".join(ch for ch, _ in stats[lo:hi])}</span>')
+        lines.append(" ")
+    body = "".join(f'<div style="white-space:pre">{line}</div>' for line in lines)
+    legend = ""
+    if colour_of:
+        items = "".join(f'<span style="margin-right:14px;white-space:nowrap">'
+                        f'<span style="background:{col};padding:0 6px;margin-right:4px">-</span>'
+                        f'{html.escape(key)}</span>' for key, col in colour_of.items())
+        legend = f'<div style="font-size:12px;margin-top:2px"><b>Gap sources:</b> {items}</div>'
+    note = f'<div style="font-size:12px;opacity:.7">{html.escape(caption)}</div>' if caption else ""
+    return ('<div style="overflow-x:auto;font-family:monospace;font-size:14px;line-height:1.4;'
+            f'margin:4px 0 2px 0">{body}</div>{legend}{note}')
+
+
 def new_columns(before: str, after: str) -> list[int]:
     """Columns of `after` that were inserted relative to `before` (same sequence,
     `after` has extra gap columns)."""
