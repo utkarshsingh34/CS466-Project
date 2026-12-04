@@ -127,6 +127,29 @@ def aln_result(r, caption=""):
 st.write(f"**{K} sequences**, lengths {min(map(len, seqs))}–{max(map(len, seqs))} · "
          f"scoring: {scoring.name} · hover over any letter for details; gaps say which step created them")
 optimum = next((r.sp_score for n, r in results.items() if n in EXACT), None)
+# ---------------------------------------------------------------- comparison table
+if results:
+    table = []
+    for name, r in results.items():
+        row = {"Algorithm": name, "SP score": r.sp_score,
+               "Gap to optimum": None if optimum is None else optimum - r.sp_score,
+               "Runtime (ms)": 1000 * r.runtime, "Columns": len(r.rows[0])}
+        if reference is not None:
+            row.update(msa.reference_scores(r.rows, reference))
+        if "cells_visited" in r.details:
+            row["DP cells visited"] = r.details["cells_visited"]
+        table.append(row)
+    st.subheader("Runtime and quality")
+    st.dataframe(pd.DataFrame(table).set_index("Algorithm"), width="stretch")
+    notes = ["Runtimes are wall-clock times from this single run and vary between clicks; "
+             "`python benchmark.py` averages them across input sizes."]
+    if optimum is None:
+        notes.append("No exact method ran, so the optimal SP score is unknown for this input.")
+    if reference is not None:
+        notes.append("SPS / TC: fraction of reference residue pairs / reference columns recovered.")
+    if notes:
+        st.caption(" ".join(notes))
+
 grid = st.columns(2) + st.columns(2)            # 2 x 2: one cell per method
 for cell, name in zip(grid, ALGORITHMS):
     with cell:
@@ -135,9 +158,19 @@ for cell, name in zip(grid, ALGORITHMS):
             st.caption(f"Skipped: {skipped[name]}. Try fewer or shorter sequences.")
             continue
         r = results[name]
-        note = (" (optimal)" if name in EXACT
-                else f" ({optimum - r.sp_score:g} below optimal)" if optimum is not None else "")
-        st.markdown(f"#### {name} — SP {r.sp_score:g}{note}")
+        st.markdown(f"#### {name}")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("SP score", f"{r.sp_score:g}")
+        m2.metric("Gap to optimum", "—" if optimum is None else f"{optimum - r.sp_score:g}",
+                  help="Optimal SP score minus this method's. 0 means optimal.")
+        m3.metric("Runtime", f"{1000 * r.runtime:,.1f} ms")
+        if reference is not None:
+            acc = msa.reference_scores(r.rows, reference)
+            m4, m5, _ = st.columns(3)
+            m4.metric("SPS", f"{acc['SPS']:.2f}",
+                      help="Fraction of reference residue pairs this alignment recovers.")
+            m5.metric("TC", f"{acc['TC']:.2f}",
+                      help="Fraction of reference columns this alignment reproduces exactly.")
         aln_result(r)
 
 show_steps = st.toggle("Show how it was built")
@@ -170,29 +203,6 @@ def plane_view(key, labels, threshold_of=None):
 
 
 if show_steps:
-    # ---------------------------------------------------------------- comparison table
-    if results:
-        table = []
-        for name, r in results.items():
-            row = {"Algorithm": name, "SP score": r.sp_score,
-                   "Gap to optimum": None if optimum is None else optimum - r.sp_score,
-                   "Runtime (ms)": 1000 * r.runtime, "Columns": len(r.rows[0])}
-            if reference is not None:
-                row.update(msa.reference_scores(r.rows, reference))
-            if "cells_visited" in r.details:
-                row["DP cells visited"] = r.details["cells_visited"]
-            table.append(row)
-        st.subheader("Comparison")
-        st.dataframe(pd.DataFrame(table).set_index("Algorithm"), width="stretch")
-        notes = []
-        if optimum is None:
-            notes.append("No exact method ran, so the optimal SP score is unknown for this input.")
-        if reference is not None:
-            notes.append("SPS / TC: fraction of reference residue pairs / reference columns recovered.")
-        if notes:
-            st.caption(" ".join(notes))
-
-
     # ================================================================ step-by-step views
     st.subheader("Step-by-step views")
     tab_names = ["Pairwise DP"] + list(results) + (["Reference"] if reference is not None else [])

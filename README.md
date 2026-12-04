@@ -26,7 +26,8 @@ python benchmark.py           # benchmark -> results/results.csv + plots
 
 Paste, upload or simulate sequences, pick a scoring scheme and click **Generate
 visualization**. All four methods run and their alignments are shown in a 2 × 2 grid,
-each with its SP score and how far it is from the optimum (exact methods are skipped with
+each with its SP score, gap to the optimum and runtime (plus SPS / TC when a
+reference alignment is available), under a runtime-and-quality table for all four (exact methods are skipped with
 a note when the input is too large for them).
 
 Each alignment is wrapped into blocks of 50 columns like a hand-written alignment, with

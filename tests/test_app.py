@@ -28,8 +28,8 @@ def test_click_shows_four_stacked_alignments():
     at = new_app(); at.run(); at.button[0].click().run()
     assert not at.exception
     assert len(views(at)) == 4
-    heads = [m.value for m in at.markdown if " — SP " in m.value]
-    assert [h.split(" — ")[0].strip("# ") for h in heads] == list(ALGORITHMS)
+    heads = [m.value.strip("# ") for m in at.markdown if m.value.startswith("#### ")]
+    assert heads == list(ALGORITHMS)
 
 
 def test_results_survive_toggle_and_rerun():
@@ -74,3 +74,20 @@ def test_four_methods_in_two_by_two_grid():
     cols = [c for c in at.columns if any("Gap sources" in m.value for m in c.markdown)]
     assert len(cols) == 4
     assert len(at.columns) >= 4
+
+
+def test_runtime_and_quality_per_method():
+    at = new_app(); at.run(); at.button[0].click().run()
+    for col in [c for c in at.columns if any("Gap sources" in m.value for m in c.markdown)]:
+        labels = [m.label for m in col.metric]
+        assert labels[:3] == ["SP score", "Gap to optimum", "Runtime"]
+        assert col.metric[2].value.endswith(" ms")
+    assert at.dataframe, "comparison table should be on the main page"
+
+
+def test_reference_accuracy_per_method():
+    at = new_app(); at.run()
+    at.text_area[0].set_value(">a\nAC-GT\n>b\nACAGT\n>c\nAC-GA\n").run()
+    at.button[0].click().run()
+    labels = {m.label for m in at.metric}
+    assert {"SPS", "TC"} <= labels
