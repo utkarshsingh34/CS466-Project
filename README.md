@@ -25,15 +25,16 @@ python benchmark.py           # benchmark -> results/results.csv + plots
 ## What the app shows
 
 Paste, upload or simulate sequences, pick a scoring scheme and click **Generate
-visualization**. All four methods run and their alignments are shown one under another,
+visualization**. All four methods run and their alignments are shown in a 2 × 2 grid,
 each with its SP score and how far it is from the optimum (exact methods are skipped with
 a note when the input is too large for them).
 
-Each alignment is wrapped into blocks of 60 columns like a hand-written alignment, with
+Each alignment is wrapped into blocks of 50 columns like a hand-written alignment, with
 residue positions at both ends of every line and conservation and consensus rows under each
 block. Gaps are coloured by the step that created them (center-star: which sequence's
 pairwise alignment; progressive: which merge; exact methods: the lattice move), with a
-legend and hover tooltips.
+legend. Hovering over any letter shows the sequence, residue number, column, and the
+column's consensus and conservation; hovering over a gap also says which step created it.
 
 Turn on **Show how it was built** for the comparison table and the step-by-step views:
 

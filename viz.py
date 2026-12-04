@@ -116,19 +116,34 @@ def alignment_blocks_html(names, rows, protein, origins=None, width=60,
                 if org and org[0] not in colour_of:
                     colour_of[org[0]] = GAP_PALETTE[len(colour_of) % len(GAP_PALETTE)]
 
+    # 1-based residue number of every cell (0 for gaps) and residues per row
+    resno, nres = [], []
+    for row in rows:
+        k, out = 0, []
+        for ch in row:
+            k += ch != GAP
+            out.append(k if ch != GAP else 0)
+        resno.append(out); nres.append(k)
+
     def cell(r, c):
         ch = rows[r][c]
         if ch == GAP:
             org = origins[r][c] if origins else None
             bg = colour_of[org[0]] if org else NEW_GAP
-            tip = f' title="{html.escape(org[1])}"' if org else ""
-            return f'<span style="background:{bg};color:#555;cursor:help"{tip}>-</span>'
+            tip = (f"{org[1]} · column {c + 1}" if org
+                   else f"{names[r]} · gap · column {c + 1}")
+            return (f'<span style="background:{bg};color:#555" '
+                    f'title="{html.escape(tip)}">-</span>')
         bg, colour, shown = residue_colour(ch, protein), "#111", ch
         if mode == "Dim variable columns" and stats[c][1] < 1:
             bg, colour = "transparent", "#999"
         if mode == "Dots for consensus matches" and ch.upper() == stats[c][0]:
             shown, bg = "·", "transparent"
-        return f'<span style="background:{bg};color:{colour}">{html.escape(shown)}</span>'
+        cons, share = stats[c]
+        tip = (f"{names[r]} · {ch} · residue {resno[r][c]} of {nres[r]} · column {c + 1} · "
+               f"consensus {cons}, {share:.0%} conserved")
+        return (f'<span style="background:{bg};color:{colour}" '
+                f'title="{html.escape(tip)}">{html.escape(shown)}</span>')
 
     done = [0] * len(rows)          # residues of each row shown so far
     lines = []
@@ -155,8 +170,10 @@ def alignment_blocks_html(names, rows, protein, origins=None, width=60,
                         f'{html.escape(key)}</span>' for key, col in colour_of.items())
         legend = f'<div style="font-size:12px;margin-top:2px"><b>Gap sources:</b> {items}</div>'
     note = f'<div style="font-size:12px;opacity:.7">{html.escape(caption)}</div>' if caption else ""
-    return ('<div style="overflow-x:auto;font-family:monospace;font-size:14px;line-height:1.4;'
-            f'margin:4px 0 2px 0">{body}</div>{legend}{note}')
+    style = ("<style>.msa-blocks span[title]{cursor:help}"
+             ".msa-blocks span[title]:hover{outline:2px solid #222;outline-offset:-1px}</style>")
+    return (f'{style}<div class="msa-blocks" style="overflow-x:auto;font-family:monospace;'
+            f'font-size:13px;line-height:1.4;margin:4px 0 2px 0">{body}</div>{legend}{note}')
 
 
 def new_columns(before: str, after: str) -> list[int]:

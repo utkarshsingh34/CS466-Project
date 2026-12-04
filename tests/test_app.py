@@ -67,3 +67,10 @@ def test_new_reference_marks_results_stale():
     at.button[0].click().run()
     at.text_area[0].set_value(">a\nACG-T\n>b\nACAGT\n").run()      # same seqs, new reference
     assert any("Input changed" in i.value for i in at.info)
+
+
+def test_four_methods_in_two_by_two_grid():
+    at = new_app(); at.run(); at.button[0].click().run()
+    cols = [c for c in at.columns if any("Gap sources" in m.value for m in c.markdown)]
+    assert len(cols) == 4
+    assert len(at.columns) >= 4

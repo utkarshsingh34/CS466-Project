@@ -110,7 +110,7 @@ seqs, names, scoring, protein, reference, results, skipped = (
     run[key] for key in ("seqs", "names", "scoring", "protein", "reference", "results", "skipped"))
 K = len(seqs)
 PAIRS = list(itertools.combinations(range(K), 2))
-mode, block_width = "Residue colours", 60
+mode, block_width = "Residue colours", 50
 
 
 def aln(rows, row_names=None, highlight=(), caption="", tracks=True):
@@ -125,17 +125,20 @@ def aln_result(r, caption=""):
 
 # ================================================================ stacked alignments
 st.write(f"**{K} sequences**, lengths {min(map(len, seqs))}–{max(map(len, seqs))} · "
-         f"scoring: {scoring.name} · hover over a gap to see which step created it")
+         f"scoring: {scoring.name} · hover over any letter for details; gaps say which step created them")
 optimum = next((r.sp_score for n, r in results.items() if n in EXACT), None)
-for name in ALGORITHMS:
-    if name in skipped:
-        st.caption(f"**{name}** skipped: {skipped[name]}. Try fewer or shorter sequences.")
-        continue
-    r = results[name]
-    note = (" (optimal)" if name in EXACT
-            else f" ({optimum - r.sp_score:g} below optimal)" if optimum is not None else "")
-    st.markdown(f"#### {name} — SP {r.sp_score:g}{note}")
-    aln_result(r)
+grid = st.columns(2) + st.columns(2)            # 2 x 2: one cell per method
+for cell, name in zip(grid, ALGORITHMS):
+    with cell:
+        if name in skipped:
+            st.markdown(f"#### {name}")
+            st.caption(f"Skipped: {skipped[name]}. Try fewer or shorter sequences.")
+            continue
+        r = results[name]
+        note = (" (optimal)" if name in EXACT
+                else f" ({optimum - r.sp_score:g} below optimal)" if optimum is not None else "")
+        st.markdown(f"#### {name} — SP {r.sp_score:g}{note}")
+        aln_result(r)
 
 show_steps = st.toggle("Show how it was built")
 
