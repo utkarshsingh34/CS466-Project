@@ -51,3 +51,19 @@ def test_too_few_sequences():
     at = new_app(); at.run()
     at.text_area[0].set_value(">a\nACGT\n").run()
     assert not at.exception and any("at least two" in i.value for i in at.info)
+
+
+def test_results_stay_when_input_drops_below_two():
+    at = new_app(); at.run(); at.button[0].click().run()
+    at.text_area[0].set_value(">a\nACGT\n").run()
+    assert not at.exception
+    assert any("at least two" in i.value for i in at.info)
+    assert len(views(at)) == 4
+
+
+def test_new_reference_marks_results_stale():
+    at = new_app(); at.run()
+    at.text_area[0].set_value(">a\nAC-GT\n>b\nACAGT\n").run()
+    at.button[0].click().run()
+    at.text_area[0].set_value(">a\nACG-T\n>b\nACAGT\n").run()      # same seqs, new reference
+    assert any("Input changed" in i.value for i in at.info)

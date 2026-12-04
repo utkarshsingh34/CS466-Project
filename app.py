@@ -82,13 +82,14 @@ else:
               c4.number_input("Gap", -20.0, 0.0, -2.0, 0.5))
     scoring = msa.dna_scoring(*params)
 
-if len(seqs) < 2:
+enough = len(seqs) >= 2
+if not enough:
     st.info("Provide at least two sequences.")
-    st.stop()
 
 # ================================================================ run (on click only)
-sig = (tuple(names), tuple(seqs), scheme, params, reference is not None)
-if st.button("Generate visualization", type="primary"):
+sig = (tuple(names), tuple(seqs), scheme, params,
+       tuple(reference) if reference is not None else None)
+if enough and st.button("Generate visualization", type="primary"):
     results, skipped = {}, {}
     for name in ALGORITHMS:
         try:
@@ -103,7 +104,7 @@ if st.button("Generate visualization", type="primary"):
 run = st.session_state.get("run")
 if run is None:
     st.stop()
-if run["sig"] != sig:
+if enough and run["sig"] != sig:
     st.info("Input changed — click Generate visualization to update.")
 seqs, names, scoring, protein, reference, results, skipped = (
     run[key] for key in ("seqs", "names", "scoring", "protein", "reference", "results", "skipped"))
