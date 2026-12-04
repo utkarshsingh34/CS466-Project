@@ -24,6 +24,19 @@ python benchmark.py           # benchmark -> results/results.csv + plots
 
 ## What the app shows
 
+Paste, upload or simulate sequences, pick a scoring scheme and click **Generate
+visualization**. All four methods run and their alignments are shown one under another,
+each with its SP score and how far it is from the optimum (exact methods are skipped with
+a note when the input is too large for them).
+
+Each alignment is wrapped into blocks of 60 columns like a hand-written alignment, with
+residue positions at both ends of every line and conservation and consensus rows under each
+block. Gaps are coloured by the step that created them (center-star: which sequence's
+pairwise alignment; progressive: which merge; exact methods: the lattice move), with a
+legend and hover tooltips.
+
+Turn on **Show how it was built** for the comparison table and the step-by-step views:
+
 * **Pairwise DP**: the Needleman-Wunsch table for any two sequences, filled one cell at a
   time with a slider; each cell shows its score, the arrows that achieve it, and the three
   candidates it was chosen from. The traceback is highlighted when the table is complete.
@@ -34,11 +47,6 @@ python benchmark.py           # benchmark -> results/results.csv + plots
 * **Exact DP / Carrillo-Lipman**: the optimal path as one lattice move per column, the
   bounds U and L, the Carrillo-Lipman region drawn on each pairwise DP matrix, and (for
   three sequences) every method's path through the 3-D lattice.
-* **Result alignments** are wrapped into blocks like a hand-written alignment; gaps are
-  coloured by the step that created them (center-star: which sequence's pairwise alignment;
-  progressive: which merge; exact methods: the lattice move), with a legend and hover tooltips.
-* Alignments carry a ruler, a conservation track and a consensus row; colouring can be
-  switched to dim variable columns or show consensus matches as dots.
 
 ## Scoring
 
