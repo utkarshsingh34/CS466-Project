@@ -1,0 +1,28 @@
+# Black-and-white interface with square corners, so the coloured
+# alignments, tables and plots are the only colour on the page.
+[theme]
+base = "light"
+baseRadius = "none"
+buttonRadius = "none"
+showWidgetBorder = true
+
+primaryColor = "#000000"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f0f0"
+textColor = "#000000"
+linkColor = "#000000"
+linkUnderline = true
+borderColor = "#7a7a7a"
+dataframeBorderColor = "#b5b5b5"
+dataframeHeaderBackgroundColor = "#e6e6e6"
+dataframeHeaderTextColor = "#000000"
+codeTextColor = "#000000"
+codeBackgroundColor = "#f0f0f0"
+
+# st.info notes are blue by default: make them gray
+blueColor = "#555555"
+blueBackgroundColor = "#eeeeee"
+blueTextColor = "#000000"
+
+headingFont = "serif"
+codeFont = "monospace"

@@ -42,6 +42,7 @@ def html(block: str):
 
 # ================================================================ input
 st.title("Interactive Multiple Sequence Alignment Visualizer")
+st.markdown("**CS 466 final project** by Harsha Venkatesh and Utkarsh Singh")
 st.caption("Exact DP · Carrillo–Lipman · center-star · progressive (UPGMA), "
            "all scored with the same sum-of-pairs objective.")
 

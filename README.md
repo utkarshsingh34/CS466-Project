@@ -1,6 +1,6 @@
 # Interactive Multiple Sequence Alignment Visualizer
 
-CS 466 project — Harsha Venkatesh (harshav4) and Utkarsh Singh (utkarsh6).
+CS 466 final project — Harsha Venkatesh (harshav4) and Utkarsh Singh (utkarsh6).
 
 Four ways of computing a multiple sequence alignment, run on the same input and
 scored with the same sum-of-pairs (SP) objective, so their alignments, scores and
