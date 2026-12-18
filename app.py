@@ -150,9 +150,9 @@ if results:
     if notes:
         st.caption(" ".join(notes))
 
-grid = st.columns(2) + st.columns(2)            # 2 x 2: one cell per method
+grid = st.columns(2, gap="medium") + st.columns(2, gap="medium")   # 2 x 2: one cell per method
 for cell, name in zip(grid, ALGORITHMS):
-    with cell:
+    with cell, st.container(border=True):       # a box around each method keeps the four apart
         if name in skipped:
             st.markdown(f"#### {name}")
             st.caption(f"Skipped: {skipped[name]}. Try fewer or shorter sequences.")
