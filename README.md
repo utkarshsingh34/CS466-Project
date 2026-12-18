@@ -20,6 +20,7 @@ pip install -r requirements.txt
 streamlit run app.py          # interactive tool
 python -m pytest              # correctness tests
 python benchmark.py           # benchmark -> results/results.csv + plots
+python sweeps.py              # sequence-count and divergence sweeps
 ```
 
 ## What the app shows
@@ -116,7 +117,16 @@ python benchmark.py --reference data/BB11001.fasta data/BB11002.fasta
 ```
 
 or upload one in the app: an aligned FASTA is used both as input (gaps stripped)
-and as the reference. Record the source and any preprocessing here.
+and as the reference.
+
+`data/balibase/` holds the 20 families used in the report: the 10 smallest "BBS"
+(core-trimmed) alignments from each of RV11 and RV12 in BAliBASE 3.0
+(`BAliBASE_R1-5.tar.gz` from https://bigest-icube.fr/balibase/BalibaseDownload/),
+converted from MSF to aligned FASTA with Biopython (`.` gaps written as `-`, nothing
+else changed). Results: `results/balibase.csv`.
+
+**Extra sweeps.** `python sweeps.py` writes `results/seqcount.csv` (k = 2..7 at length 10)
+and `results/divergence.csv` (substitution rate 0.05-0.35 at k = 3, L = 40 and k = 4, L = 16).
 
 **Accuracy measures.** SPS = fraction of residue pairs aligned in the reference
 that the test alignment also aligns; TC = fraction of reference columns reproduced
